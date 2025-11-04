@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel - November Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Админ-панель November Projects</h1>
+
+<div id="login-section">
+    <h2>Вход</h2>
+    <input type="text" id="login" placeholder="Логин"><br>
+    <input type="password" id="password" placeholder="Пароль"><br>
+    <button onclick="login()">Войти</button>
+</div>
+
+<div id="panel" style="display:none;">
+    <h2>Добавить проект</h2>
+    <div class="tabs">
+        <div class="tab active" onclick="selectCategory('osint')">OSINT</div>
+        <div class="tab" onclick="selectCategory('tools')">Вспомогательные</div>
+        <div class="tab" onclick="selectCategory('hack')">Взлом ПК</div>
+        <div class="tab" onclick="selectCategory('fun')">Фан-проекты</div>
+    </div>
+    <input type="text" id="title" placeholder="Название проекта"><br>
+    <input type="text" id="description" placeholder="Описание проекта"><br>
+    <button onclick="addProject()">Добавить проект</button>
+
+    <h2>Статистика</h2>
+    <p>Посетители сайта: <span id="visits-count">0</span></p>
+</div>
+
+<script>
+let selectedCategory = 'osint';
+
+function login(){
+    const login = document.getElementById('login').value;
+    const password = document.getElementById('password').value;
+    if(login==='november756' && password==='jkfy12lkmn'){
+        document.getElementById('login-section').style.display='none';
+        document.getElementById('panel').style.display='block';
+        updateVisits();
+    } else alert('Неверный логин или пароль');
+}
+
+function selectCategory(cat){
+    selectedCategory = cat;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+function addProject(){
+    const title = document.getElementById('title').value;
+    const description = document.getElementById('description').value;
+    fetch('/api/projects',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({category:selectedCategory, title, description, password:'jkfy12lkmn'})
+    }).then(res=>res.text()).then(alert);
+}
+
+function updateVisits(){
+    fetch('/api/visits').then(res=>res.json()).then(data=>{
+        document.getElementById('visits-count').innerText = data.length;
+    });
+}
+</script>
+
+</body>
+</html>
